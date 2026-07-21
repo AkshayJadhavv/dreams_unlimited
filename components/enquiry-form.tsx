@@ -7,6 +7,10 @@ import { BRANCHES } from "@/lib/site"
 const COURSES = ["MBBS", "BDS", "BAMS", "BHMS", "BPT", "Other"]
 const LOCATIONS = ["India", "Abroad", "Not Sure"]
 
+// Google Apps Script Web App URL (deployed from the Baramati/Master spreadsheet)
+const SHEET_WEBHOOK_URL = process.env.NEXT_PUBLIC_SHEET_WEBHOOK_URL!
+
+
 type Errors = {
   studentName?: string
   phone?: string
@@ -19,8 +23,10 @@ const labelClass = "mb-1.5 block text-sm font-semibold text-foreground"
 export function EnquiryForm() {
   const [submitted, setSubmitted] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState(false)
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = e.currentTarget
     const data = new FormData(form)
@@ -39,9 +45,34 @@ export function EnquiryForm() {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
-    // In production this would POST to a server action / API route.
-    setSubmitted(true)
-    form.reset()
+    const payload = {
+      studentName,
+      parentName: String(data.get("parentName") || ""),
+      phone,
+      email: String(data.get("email") || ""),
+      course: String(data.get("course") || ""),
+      location: String(data.get("location") || ""),
+      neetScore: String(data.get("neetScore") || ""),
+      branch: String(data.get("branch") || ""),
+      message: String(data.get("message") || ""),
+    }
+
+    setSubmitting(true)
+    setSubmitError(false)
+
+    try {
+      await fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+      setSubmitted(true)
+      form.reset()
+    } catch (err) {
+      console.error("Failed to submit enquiry:", err)
+      setSubmitError(true)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (submitted) {
@@ -210,12 +241,19 @@ export function EnquiryForm() {
         </div>
       </div>
 
+      {submitError && (
+        <p className="mt-4 text-sm font-medium text-destructive">
+          Something went wrong sending your enquiry. Please try again, or call us directly.
+        </p>
+      )}
+
       <button
         type="submit"
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-brand-blue-dark sm:w-auto"
+        disabled={submitting}
+        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         <Send className="h-4 w-4" aria-hidden="true" />
-        Request Free Counselling
+        {submitting ? "Sending..." : "Request Free Counselling"}
       </button>
     </form>
   )

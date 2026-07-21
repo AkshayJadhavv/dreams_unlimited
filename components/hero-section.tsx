@@ -1,8 +1,21 @@
+"use client"
+
+import { useState, useRef } from "react"
 import Image from "next/image"
-import { ArrowRight, Phone, ShieldCheck, Stethoscope } from "lucide-react"
+import { ArrowRight, Phone, ShieldCheck, Stethoscope, Volume2, VolumeX } from "lucide-react"
 import { ScrollReveal } from "@/components/scroll-reveal"
 
 export function HeroSection() {
+  const [isMuted, setIsMuted] = useState(true)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      videoRef.current.muted = !videoRef.current.muted
+      setIsMuted(!isMuted)
+    }
+  }
+
   return (
     <section id="home" className="relative overflow-hidden bg-light-blue">
       {/* soft decorative shapes */}
@@ -64,24 +77,52 @@ export function HeroSection() {
         </ScrollReveal>
 
         <ScrollReveal delay={120} className="relative">
-          <div className="relative mx-auto max-w-md lg:max-w-none">
-            <div className="overflow-hidden rounded-3xl border border-background bg-background shadow-xl">
-              <Image
-                src="/images/hero-counselling.png"
-                alt="A medical aspirant student in a white coat during a friendly counselling session"
-                width={720}
-                height={720}
-                priority
-                className="h-full w-full object-cover"
-              />
+          <div className="relative mx-auto max-w-sm lg:max-w-md">
+            {/* Reduced max-width from max-w-md to max-w-sm on mobile, max-w-md on desktop */}
+            <div className="relative overflow-hidden rounded-3xl border border-background bg-background shadow-xl">
+              <video
+                ref={videoRef}
+                src="/videos/hero-counselling.mp4"
+                poster="/images/hero-counselling-poster.jpg"
+                width={600}
+                height={600}
+                className="h-full w-full object-cover aspect-square"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+              >
+                <p className="p-4 text-center text-muted-foreground">
+                  Your browser doesn't support the video.
+                  <a href="/videos/hero-counselling.mp4" className="text-primary underline">
+                    Download it here
+                  </a>
+                </p>
+              </video>
+
+              {/* Mute/Unmute Button */}
+              <button
+                onClick={toggleMute}
+                className="absolute bottom-3 right-3 rounded-full bg-black/60 p-2 text-white backdrop-blur-sm transition-all hover:bg-black/80 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white/50"
+                aria-label={isMuted ? "Unmute video" : "Mute video"}
+              >
+                {isMuted ? (
+                  <VolumeX className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
-            <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl border border-border bg-background p-4 shadow-lg sm:flex">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-light-green text-secondary">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+
+            {/* Smaller floating badge */}
+            <div className="absolute -bottom-4 -left-3 hidden items-center gap-2 rounded-xl border border-border bg-background p-3 shadow-lg sm:flex">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-light-green text-secondary">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="leading-tight">
-                <p className="text-sm font-bold text-foreground">NEET Admission</p>
-                <p className="text-xs text-muted-foreground">Counselling Guidance</p>
+                <p className="text-xs font-bold text-foreground">NEET Admission</p>
+                <p className="text-[10px] text-muted-foreground">Counselling Guidance</p>
               </div>
             </div>
           </div>
