@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { GraduationCap, Menu, Phone, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { NAV_LINKS } from "@/lib/site"
@@ -25,9 +26,16 @@ export function Navbar() {
     >
       <nav className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a href="#home" className="flex items-center gap-2.5" aria-label="Dreams Unlimited home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <GraduationCap className="h-5 w-5" aria-hidden="true" />
-          </span>
+          {/* Logo Image - Replace with your actual logo path */}
+          <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl">
+            <Image
+              src="/images/logo.png"
+              alt="Dreams Unlimited Logo"
+              width={40}
+              height={40}
+              className="h-full w-full object-cover"
+            />
+          </div>
           <span className="flex flex-col leading-tight">
             <span className="text-base font-extrabold text-primary">Dreams Unlimited</span>
             <span className="text-[11px] font-medium text-muted-foreground">

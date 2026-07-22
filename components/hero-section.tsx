@@ -32,7 +32,7 @@ export function HeroSection() {
         <ScrollReveal>
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-background px-4 py-1.5 text-xs font-semibold text-primary shadow-sm">
             <ShieldCheck className="h-4 w-4 text-secondary" aria-hidden="true" />
-            Trusted Education Guidance Since 2023
+            Trusted Education Guidance Since 2021
           </span>
 
           <h1 className="mt-5 text-pretty text-4xl font-extrabold leading-tight tracking-tight text-foreground sm:text-5xl">

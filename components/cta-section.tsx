@@ -30,13 +30,6 @@ export function CTASection() {
             WhatsApp Us
           </a>
         </div>
-
-        <a
-          href={`tel:${PHONE_TEL}`}
-          className="mt-6 inline-block text-sm font-medium text-primary-foreground/85 transition-colors hover:text-primary-foreground"
-        >
-          {PHONE_DISPLAY}
-        </a>
       </div>
     </section>
   )

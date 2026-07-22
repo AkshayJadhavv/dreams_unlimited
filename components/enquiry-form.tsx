@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { CheckCircle2, Send } from "lucide-react"
+import { CheckCircle2, Send, Download } from "lucide-react"
 import { BRANCHES } from "@/lib/site"
 
 const COURSES = ["MBBS", "BDS", "BAMS", "BHMS", "BPT", "Other"]
@@ -10,6 +10,8 @@ const LOCATIONS = ["India", "Abroad", "Not Sure"]
 // Google Apps Script Web App URL (deployed from the Baramati/Master spreadsheet)
 const SHEET_WEBHOOK_URL = process.env.NEXT_PUBLIC_SHEET_WEBHOOK_URL!
 
+// Path to your brochure PDF inside the /public folder
+const BROCHURE_URL = "/brochures/dreams-unlimited-brochure.pdf"
 
 type Errors = {
   studentName?: string
@@ -25,6 +27,15 @@ export function EnquiryForm() {
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(false)
+
+  function handleDownloadBrochure() {
+    const link = document.createElement("a")
+    link.href = BROCHURE_URL
+    link.download = "Dreams-Unlimited-Brochure.pdf"
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -85,10 +96,20 @@ export function EnquiryForm() {
         <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
           Thank you for contacting Dreams Unlimited! Our counsellor will get in touch with you soon.
         </p>
+
+        <button
+          type="button"
+          onClick={handleDownloadBrochure}
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-brand-blue-dark"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Download Brochure
+        </button>
+
         <button
           type="button"
           onClick={() => setSubmitted(false)}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-blue-dark"
+          className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
         >
           Submit Another Enquiry
         </button>

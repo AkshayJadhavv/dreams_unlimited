@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, MapPin, Target } from "lucide-react"
 import { ScrollReveal } from "@/components/scroll-reveal"
 
 const FACTS = [
-  { icon: CalendarDays, label: "Established", value: "2023" },
+  { icon: CalendarDays, label: "Established", value: "2021" },
   { icon: MapPin, label: "Main Branch", value: "Baramati" },
   { icon: Target, label: "Focus", value: "Medical Education & Admission Guidance" },
 ]

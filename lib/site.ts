@@ -6,11 +6,11 @@
 export const PHONE_DISPLAY = "+91 9370987043"
 export const PHONE_TEL = "+919370987043"
 export const WHATSAPP_URL = "https://wa.me/919370987043"
-export const INSTAGRAM_HANDLE = "@dreamunlimited"
+export const INSTAGRAM_HANDLE = "dreamunlimited42@gmail.com"
 export const INSTAGRAM_URL = "https://instagram.com/dreamunlimited"
 
 export const BUSINESS_NAME = "Dreams Unlimited Education Foundation & Consultancy"
-export const ESTABLISHED = "2023"
+export const ESTABLISHED = "2021"
 
 // NOTE: The third branch name has intentionally not been invented.
 // Replace THIRD_BRANCH_NAME with the confirmed branch name when available.
