@@ -232,9 +232,6 @@ export const PopupForm = forwardRef<PopupFormRef>((props, ref) => {
 
       const response = await fetch(SHEET_WEBHOOK_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(payload),
       })
 
