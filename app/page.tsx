@@ -16,6 +16,7 @@ import { CTASection } from "@/components/cta-section"
 import { ContactSection } from "@/components/contact-section"
 import { Footer } from "@/components/footer"
 import { WhatsAppButton } from "@/components/whatsapp-button"
+import SuccessStudents from "@/components/success-students"
 
 export default function Page() {
   return (
@@ -32,6 +33,7 @@ export default function Page() {
         <BranchesSection />
         <WhyChooseUs />
         <ParentTrustSection />
+        <SuccessStudents />
         <EnquirySection />
         <Testimonials />
         <FAQ />

@@ -1,11 +1,13 @@
 import { ArrowRight, Stethoscope, Smile, Leaf, FlaskConical, Activity, type LucideIcon } from "lucide-react"
 import { ScrollReveal } from "@/components/scroll-reveal"
+import Link from "next/link"
 
 type Course = {
   code: string
   name: string
   description: string
   icon: LucideIcon
+  href: string
 }
 
 const COURSES: Course[] = [
@@ -15,30 +17,35 @@ const COURSES: Course[] = [
     description:
       "Build your journey towards becoming a medical professional with proper course and admission guidance.",
     icon: Stethoscope,
+    href: "/courses/mbbs",
   },
   {
     code: "BDS",
     name: "BDS",
     description: "Explore opportunities in dental education and understand the admission process.",
     icon: Smile,
+    href: "/courses/bds",
   },
   {
     code: "BAMS",
     name: "BAMS",
     description: "Discover opportunities in Ayurvedic medical education.",
     icon: Leaf,
+    href: "/courses/bams",
   },
   {
     code: "BHMS",
     name: "BHMS",
     description: "Explore homeopathic medical education opportunities.",
     icon: FlaskConical,
+    href: "/courses/bhms",
   },
   {
     code: "BPT",
     name: "BPT",
     description: "Understand opportunities in physiotherapy education and career development.",
     icon: Activity,
+    href: "/courses/bpt",
   },
 ]
 
@@ -50,13 +57,13 @@ function CourseCard({ course }: { course: Course }) {
       </span>
       <h3 className="mt-4 text-lg font-bold text-foreground">{course.name}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{course.description}</p>
-      <a
-        href="#enquiry"
+      <Link
+        href={course.href}
         className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-brand-blue-dark"
       >
-        Get Guidance
+        Explore {course.name}
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </a>
+      </Link>
     </div>
   )
 }

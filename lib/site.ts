@@ -12,8 +12,6 @@ export const INSTAGRAM_URL = "https://instagram.com/dreamunlimited"
 export const BUSINESS_NAME = "Dreams Unlimited Education Foundation & Consultancy"
 export const ESTABLISHED = "2021"
 
-// NOTE: The third branch name has intentionally not been invented.
-// Replace THIRD_BRANCH_NAME with the confirmed branch name when available.
 export const THIRD_BRANCH_NAME = "[Third Branch Name]"
 
 export type Branch = {
@@ -52,6 +50,8 @@ export const BRANCHES: Branch[] = [
   },
 ]
 
+// ================= NAVIGATION LINKS =================
+// These are the main navigation links for the website
 export const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "About Us", href: "#about" },
@@ -61,3 +61,15 @@ export const NAV_LINKS = [
   { label: "Why Choose Us", href: "#why-us" },
   { label: "Contact", href: "#contact" },
 ]
+
+// ================= HOME PAGE SECTION IDS =================
+// These are used for smooth scrolling on the homepage
+export const HOME_SECTIONS = {
+  home: "home",
+  about: "about",
+  courses: "courses",
+  neetCounselling: "neet-counselling",
+  branches: "branches",
+  whyUs: "why-us",
+  contact: "contact",
+}

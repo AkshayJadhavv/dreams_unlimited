@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, forwardRef, useImperativeHandle } from "react"
 import { X, Send, CheckCircle2, Download } from "lucide-react"
 import { BRANCHES } from "@/lib/site"
 
@@ -16,15 +16,58 @@ const inputClass =
   "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
 const labelClass = "mb-1 block text-sm font-semibold text-foreground"
 
-// Duration (ms) of the open/close transition — keep in sync with the CSS durations below
 const TRANSITION_MS = 250
-
-// Path to your brochure PDF inside the /public folder, e.g. /public/brochures/dreams-unlimited-brochure.pdf
 const BROCHURE_URL = "/brochures/dreams-unlimited-brochure.pdf"
 
-export function PopupForm() {
+// ============================================
+// 1. Types for the ref
+// ============================================
+export interface PopupFormRef {
+  openPopup: () => void
+  closePopup: () => void
+}
+
+// ============================================
+// 2. Global reference and functions with safety checks
+// ============================================
+let globalPopupRef: PopupFormRef | null = null
+let pendingOpenCalls: (() => void)[] = []
+
+/**
+ * Call this from any component to open the popup form.
+ */
+export const openPopupForm = () => {
+  console.log('🔔 openPopupForm called')
+
+  if (globalPopupRef && typeof globalPopupRef.openPopup === 'function') {
+    console.log('✅ Opening popup via ref')
+    globalPopupRef.openPopup()
+  } else {
+    console.warn('⚠️ PopupForm not ready, queuing open request')
+    // Store the call for later
+    pendingOpenCalls.push(() => {
+      if (globalPopupRef && typeof globalPopupRef.openPopup === 'function') {
+        globalPopupRef.openPopup()
+      }
+    })
+  }
+}
+
+/**
+ * Call this from any component to close the popup form.
+ */
+export const closePopupForm = () => {
+  if (globalPopupRef && typeof globalPopupRef.closePopup === 'function') {
+    globalPopupRef.closePopup()
+  }
+}
+
+// ============================================
+// 3. The PopupForm component
+// ============================================
+export const PopupForm = forwardRef<PopupFormRef>((props, ref) => {
   const [isOpen, setIsOpen] = useState(false)
-  const [isVisible, setIsVisible] = useState(false) // drives the enter/exit animation state
+  const [isVisible, setIsVisible] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState(false)
@@ -32,9 +75,11 @@ export function PopupForm() {
 
   const SHEET_WEBHOOK_URL = process.env.NEXT_PUBLIC_SHEET_WEBHOOK_URL
 
+  // ============================================
+  // 4. Internal functions
+  // ============================================
   function openPopup() {
     setIsOpen(true)
-    // wait a frame so the "closed" styles paint first, then animate to "open"
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setIsVisible(true))
     })
@@ -42,23 +87,53 @@ export function PopupForm() {
 
   function closePopup() {
     setIsVisible(false)
-    // keep the modal mounted until the exit transition finishes
     setTimeout(() => {
       setIsOpen(false)
       setSubmitted(false)
     }, TRANSITION_MS)
   }
 
-  function handleDownloadBrochure() {
-    const link = document.createElement("a")
-    link.href = BROCHURE_URL
-    link.download = "Dreams-Unlimited-Brochure.pdf"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+  // ============================================
+  // 5. Expose methods via ref
+  // ============================================
+  useImperativeHandle(ref, () => ({
+    openPopup: () => {
+      console.log('🔓 PopupForm: openPopup called via ref')
+      openPopup()
+    },
+    closePopup: () => {
+      console.log('🔒 PopupForm: closePopup called via ref')
+      closePopup()
+    }
+  }))
 
-  // Show popup after 3 seconds on page load
+  // ============================================
+  // 6. Register global ref and process pending calls
+  // ============================================
+  useEffect(() => {
+    // Register global ref — use ref.current (the actual imperative handle),
+    // not the ref object itself. The ref object is { current: { openPopup, closePopup } };
+    // openPopupForm() expects the methods directly on globalPopupRef.
+    const current = (ref as React.RefObject<PopupFormRef>)?.current
+    globalPopupRef = current ?? null
+    console.log('✅ PopupForm: Registered global ref', globalPopupRef)
+
+    // Process any pending open calls
+    if (globalPopupRef && pendingOpenCalls.length > 0) {
+      console.log(`📋 Processing ${pendingOpenCalls.length} pending calls`)
+      pendingOpenCalls.forEach(callback => callback())
+      pendingOpenCalls = []
+    }
+
+    return () => {
+      globalPopupRef = null
+      console.log('🧹 PopupForm: Cleaned up')
+    }
+  })
+
+  // ============================================
+  // 7. Auto-open effects
+  // ============================================
   useEffect(() => {
     const timer = setTimeout(() => {
       const hasSeenPopup = sessionStorage.getItem("hasSeenPopup")
@@ -67,7 +142,6 @@ export function PopupForm() {
         sessionStorage.setItem("hasSeenPopup", "true")
       }
     }, 3000)
-
     return () => clearTimeout(timer)
   }, [])
 
@@ -104,6 +178,18 @@ export function PopupForm() {
     window.addEventListener("keydown", handleKey)
     return () => window.removeEventListener("keydown", handleKey)
   }, [isOpen])
+
+  // ============================================
+  // 8. Handlers
+  // ============================================
+  function handleDownloadBrochure() {
+    const link = document.createElement("a")
+    link.href = BROCHURE_URL
+    link.download = "Dreams-Unlimited-Brochure.pdf"
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -146,6 +232,9 @@ export function PopupForm() {
 
       const response = await fetch(SHEET_WEBHOOK_URL, {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       })
 
@@ -155,8 +244,6 @@ export function PopupForm() {
 
       setSubmitted(true)
       form.reset()
-      // Popup now stays open on the success screen with a brochure download button —
-      // it no longer auto-closes after 3 seconds, so the person has time to click Download.
     } catch (err) {
       console.error("Failed to submit enquiry:", err)
       setSubmitError(true)
@@ -165,6 +252,9 @@ export function PopupForm() {
     }
   }
 
+  // ============================================
+  // 9. Render
+  // ============================================
   if (!isOpen) return null
 
   return (
@@ -391,4 +481,6 @@ export function PopupForm() {
       </div>
     </div>
   )
-}
+})
+
+PopupForm.displayName = "PopupForm"
