@@ -155,7 +155,7 @@ const BHMSPage: React.FC = () => {
           <div className="relative">
             <div className="absolute -inset-2 rounded-xl bg-gradient-to-br from-[#7c3aed]/10 to-[#1e1b4b]/10 blur-lg" />
             <Image
-              src="/images/bhms-homeopathy.jpg"
+              src="https://images.unsplash.com/photo-1676803704427-496b1de33baa?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8aG9tZW9wYXRoeXxlbnwwfHwwfHx8MA%3D%3D"
               alt="Homeopathic medicine bottles"
               width={400}
               height={300}

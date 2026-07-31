@@ -160,7 +160,7 @@ const BAMSPage: React.FC = () => {
           <div className="relative">
             <div className="absolute -inset-2 rounded-xl bg-gradient-to-br from-[#eab308]/10 to-[#14532d]/10 blur-lg" />
             <Image
-              src="/images/bams-herbal.jpg"
+              src="https://plus.unsplash.com/premium_photo-1726729259408-a99f358fa71d?q=80&w=1062&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
               alt="Ayurvedic herbs and traditional medicine"
               width={400}
               height={300}

@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Fraunces, Inter } from "next/font/google"
 import './globals.css'
 import PopupFormProvider from "@/components/PopupFormProvider"
 
@@ -9,6 +10,9 @@ const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
   display: 'swap',
 })
+
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-serif" })
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
 export const metadata: Metadata = {
   title:
